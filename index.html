@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Foundry No. 4 — switch specimens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#16140F;
+    --bg-raised:#1C1A14;
+    --paper:#F2EEE3;
+    --paper-dim:#8C8478;
+    --brass:#C9A227;
+    --brass-dim:#8A6E1E;
+    --violet:#6B5B95;
+    --line:rgba(242,238,227,0.12);
+    --line-strong:rgba(242,238,227,0.22);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--paper);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--brass);color:var(--bg);}
+  a{color:inherit;}
+
+  .display{font-family:'Fraunces',serif;}
+  .mono{font-family:'JetBrains Mono',monospace;}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; transition-duration:0.001ms !important;}
+  }
+
+  /* ===== layout shell ===== */
+  .wrap{max-width:1180px;margin:0 auto;padding:0 32px;}
+  @media (max-width:640px){.wrap{padding:0 20px;}}
+
+  /* ===== nav ===== */
+  nav{
+    position:fixed;top:0;left:0;right:0;z-index:100;
+    background:rgba(22,20,15,0.85);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-inner{
+    max-width:1180px;margin:0 auto;padding:18px 32px;
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .nav-mark{
+    display:flex;align-items:baseline;gap:8px;
+    font-family:'Fraunces',serif;font-weight:600;font-size:18px;letter-spacing:0.01em;
+  }
+  .nav-mark .no{color:var(--brass);font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:500;}
+  .nav-links{display:flex;gap:32px;font-size:13px;letter-spacing:0.04em;text-transform:uppercase;color:var(--paper-dim);}
+  .nav-links a{text-decoration:none;transition:color 0.2s;}
+  .nav-links a:hover{color:var(--paper);}
+  .nav-links a:focus-visible{outline:1px solid var(--brass);outline-offset:4px;}
+  @media (max-width:640px){.nav-links{display:none;}}
+
+  /* ===== hero ===== */
+  .hero{
+    padding:148px 0 80px;
+    position:relative;
+  }
+  .hero-eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;letter-spacing:0.12em;text-transform:uppercase;
+    color:var(--brass);
+    display:flex;align-items:center;gap:10px;
+    margin-bottom:28px;
+  }
+  .hero-eyebrow::before{
+    content:'';width:24px;height:1px;background:var(--brass);
+  }
+  h1.hero-title{
+    font-weight:340;
+    font-size:clamp(40px, 6.4vw, 84px);
+    line-height:0.98;
+    letter-spacing:-0.01em;
+    max-width:880px;
+  }
+  h1.hero-title em{
+    font-style:italic;font-weight:560;color:var(--brass);
+  }
+  .hero-sub{
+    margin-top:28px;
+    font-size:17px;
+    line-height:1.65;
+    color:var(--paper-dim);
+    max-width:480px;
+  }
+
+  /* ===== force curve interactive ===== */
+  .curve-block{
+    margin-top:72px;
+    border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+    padding:40px 0;
+    display:grid;
+    grid-template-columns:1.3fr 1fr;
+    gap:56px;
+    align-items:center;
+  }
+  @media (max-width:880px){
+    .curve-block{grid-template-columns:1fr;gap:32px;}
+  }
+  .curve-svg-holder{position:relative;}
+  svg.curve{display:block;width:100%;height:auto;}
+  .curve-grid line{stroke:var(--line);stroke-width:1;}
+  .curve-path{
+    fill:none;stroke:var(--brass);stroke-width:2.5;
+    stroke-linecap:round;stroke-linejoin:round;
+  }
+  .curve-fill{fill:url(#curveFillGrad);opacity:0.5;}
+  .curve-dot{
+    fill:var(--paper);stroke:var(--bg);stroke-width:3;
+    filter:none;
+  }
+  .curve-axis-label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10.5px;
+    fill:var(--paper-dim);
+    letter-spacing:0.02em;
+  }
+  .curve-readout-label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;fill:var(--paper-dim);
+  }
+
+  .curve-controls{display:flex;flex-direction:column;gap:24px;}
+  .curve-slider-row{display:flex;align-items:center;gap:14px;}
+  .curve-slider-row label{
+    font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--paper-dim);
+    letter-spacing:0.04em;text-transform:uppercase;min-width:74px;
+  }
+  input[type="range"]{
+    -webkit-appearance:none;appearance:none;flex:1;height:1px;
+    background:var(--line-strong);outline:none;cursor:pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:14px;height:14px;border-radius:50%;
+    background:var(--brass);cursor:pointer;border:none;
+    transition:transform 0.15s;
+  }
+  input[type="range"]::-webkit-slider-thumb:hover{transform:scale(1.2);}
+  input[type="range"]::-moz-range-thumb{
+    width:14px;height:14px;border-radius:50%;background:var(--brass);
+    cursor:pointer;border:none;
+  }
+  input[type="range"]:focus-visible::-webkit-slider-thumb{outline:2px solid var(--paper);outline-offset:2px;}
+
+  .readout-grid{
+    display:grid;grid-template-columns:1fr 1fr;gap:18px 24px;
+    padding-top:8px;border-top:1px solid var(--line);
+  }
+  .readout-cell .rlabel{
+    font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--paper-dim);
+    text-transform:uppercase;letter-spacing:0.05em;display:block;margin-bottom:6px;
+  }
+  .readout-cell .rvalue{
+    font-family:'JetBrains Mono',monospace;font-size:22px;color:var(--paper);
+    font-weight:500;
+  }
+  .readout-cell .rvalue .unit{font-size:13px;color:var(--paper-dim);margin-left:2px;}
+  .phase-tag{
+    display:inline-block;
+    font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.05em;text-transform:uppercase;
+    padding:4px 10px;border:1px solid var(--brass-dim);color:var(--brass);
+    border-radius:2px;width:fit-content;
+  }
+
+  /* ===== section heading pattern ===== */
+  .section{padding:96px 0;}
+  .section-head{
+    display:flex;justify-content:space-between;align-items:flex-end;
+    margin-bottom:48px;gap:24px;flex-wrap:wrap;
+    border-bottom:1px solid var(--line);
+    padding-bottom:24px;
+  }
+  .section-head h2{
+    font-family:'Fraunces',serif;font-weight:380;font-size:clamp(28px,3.4vw,42px);
+    letter-spacing:-0.01em;
+  }
+  .section-num{
+    font-family:'JetBrains Mono',monospace;color:var(--brass);font-size:13px;
+  }
+  .section-note{font-size:14px;color:var(--paper-dim);max-width:320px;text-align:right;line-height:1.5;}
+  @media (max-width:640px){.section-note{text-align:left;}}
+
+  /* ===== specimen grid ===== */
+  .specimens{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:1px;
+    background:var(--line);
+    border:1px solid var(--line);
+  }
+  @media (max-width:880px){.specimens{grid-template-columns:repeat(2,1fr);}}
+  @media (max-width:560px){.specimens{grid-template-columns:1fr;}}
+  .specimen{
+    background:var(--bg);padding:32px 28px;
+    transition:background 0.25s;
+    cursor:default;
+  }
+  .specimen:hover{background:var(--bg-raised);}
+  .specimen-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px;}
+  .specimen-name{font-family:'Fraunces',serif;font-size:21px;font-weight:480;}
+  .specimen-type{
+    font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.05em;text-transform:uppercase;
+    color:var(--violet);
+  }
+  .mini-curve{width:100%;height:64px;margin-bottom:20px;}
+  .mini-curve path{fill:none;stroke-width:1.8;}
+  .specimen-spec-row{
+    display:flex;justify-content:space-between;
+    font-size:13px;padding:7px 0;border-top:1px solid var(--line);
+  }
+  .specimen-spec-row .k{color:var(--paper-dim);}
+  .specimen-spec-row .v{font-family:'JetBrains Mono',monospace;font-size:12.5px;}
+
+  /* ===== sound profile section ===== */
+  .acoustics{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:0;
+    border:1px solid var(--line);
+  }
+  @media (max-width:880px){.acoustics{grid-template-columns:repeat(2,1fr);}}
+  .acoustic-cell{
+    padding:28px 24px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);
+  }
+  .acoustic-cell:nth-child(4n){border-right:none;}
+  @media (max-width:880px){.acoustic-cell:nth-child(2n){border-right:none;}.acoustic-cell:nth-child(4n){border-right:1px solid var(--line);}}
+  .waveform{width:100%;height:36px;margin-bottom:16px;}
+  .waveform rect{fill:var(--brass);}
+  .acoustic-cell h3{font-family:'Fraunces',serif;font-size:16px;font-weight:500;margin-bottom:6px;}
+  .acoustic-cell p{font-size:12.5px;color:var(--paper-dim);line-height:1.55;}
+  .db-tag{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--brass);margin-top:10px;display:block;}
+
+  /* ===== process strip ===== */
+  .process{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:40px;
+  }
+  @media (max-width:880px){.process{grid-template-columns:repeat(2,1fr);gap:32px;}}
+  @media (max-width:480px){.process{grid-template-columns:1fr;}}
+  .process-step .pnum{
+    font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--brass-dim);
+    border-bottom:1px solid var(--line-strong);padding-bottom:14px;margin-bottom:14px;display:block;
+  }
+  .process-step h3{font-family:'Fraunces',serif;font-size:18px;font-weight:480;margin-bottom:8px;}
+  .process-step p{font-size:13.5px;color:var(--paper-dim);line-height:1.6;}
+
+  /* ===== footer / cta ===== */
+  footer{
+    border-top:1px solid var(--line);
+    padding:64px 0 40px;
+  }
+  .footer-cta{
+    display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;
+    margin-bottom:56px;
+  }
+  .footer-cta h2{font-family:'Fraunces',serif;font-weight:340;font-size:clamp(26px,3.6vw,40px);max-width:520px;line-height:1.1;}
+  .btn{
+    font-family:'JetBrains Mono',monospace;font-size:12.5px;letter-spacing:0.05em;text-transform:uppercase;
+    border:1px solid var(--brass);color:var(--brass);background:none;
+    padding:14px 24px;cursor:pointer;white-space:nowrap;
+    transition:background 0.2s,color 0.2s;
+  }
+  .btn:hover{background:var(--brass);color:var(--bg);}
+  .btn:focus-visible{outline:2px solid var(--paper);outline-offset:3px;}
+  .footer-bottom{
+    display:flex;justify-content:space-between;color:var(--paper-dim);font-size:12px;
+    border-top:1px solid var(--line);padding-top:24px;flex-wrap:wrap;gap:12px;
+  }
+  .footer-bottom .mono{letter-spacing:0.02em;}
+
+  /* reveal-on-scroll */
+  .reveal{opacity:0;transform:translateY(14px);transition:opacity 0.7s ease,transform 0.7s ease;}
+  .reveal.in{opacity:1;transform:translateY(0);}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="nav-mark"><span class="no">FNO.4</span>FOUNDRY</div>
+    <div class="nav-links">
+      <a href="#specimens">Specimens</a>
+      <a href="#acoustics">Acoustics</a>
+      <a href="#process">Process</a>
+      <a href="#order">Order</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-eyebrow">Foundry No. 4 — small-batch switch house</div>
+    <h1 class="hero-title">Every keystroke has a <em>shape.</em><br>We just cast it in brass.</h1>
+    <p class="hero-sub">Hand-tuned mechanical switches, lathed in runs of four hundred. Drag the curve below to feel how Ondine No.2 breaks under your finger.</p>
+
+    <div class="curve-block reveal">
+      <div class="curve-svg-holder">
+        <svg class="curve" viewBox="0 0 520 280" role="img" aria-label="Interactive force curve for the Ondine No.2 switch. Drag the handle to scrub through the keypress.">
+          <defs>
+            <linearGradient id="curveFillGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#C9A227" stop-opacity="0.35"/>
+              <stop offset="100%" stop-color="#C9A227" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <g class="curve-grid">
+            <line x1="60" y1="20" x2="60" y2="230"/>
+            <line x1="60" y1="230" x2="500" y2="230"/>
+            <line x1="60" y1="125" x2="500" y2="125" stroke-dasharray="2 4"/>
+          </g>
+          <text x="56" y="245" text-anchor="end" class="curve-axis-label">0</text>
+          <text x="500" y="245" text-anchor="middle" class="curve-axis-label">4.0mm travel</text>
+          <text x="48" y="234" text-anchor="end" class="curve-axis-label">0g</text>
+          <text x="48" y="24" text-anchor="end" class="curve-axis-label">80g</text>
+
+          <path id="curveAreaPath" class="curve-fill" d=""></path>
+          <path id="curvePath" class="curve-path" d=""></path>
+          <circle id="curveDot" class="curve-dot" r="7" cx="60" cy="230"></circle>
+        </svg>
+      </div>
+
+      <div class="curve-controls">
+        <span class="phase-tag" id="phaseTag">Resting</span>
+        <div class="curve-slider-row">
+          <label for="travelSlider">Travel</label>
+          <input type="range" id="travelSlider" min="0" max="100" value="0" step="1" aria-label="Scrub keypress travel">
+        </div>
+        <div class="readout-grid">
+          <div class="readout-cell">
+            <span class="rlabel">Force</span>
+            <span class="rvalue"><span id="forceVal">38</span><span class="unit">g</span></span>
+          </div>
+          <div class="readout-cell">
+            <span class="rlabel">Travel</span>
+            <span class="rvalue"><span id="travelVal">0.0</span><span class="unit">mm</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="section" id="specimens">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <span class="section-num">Catalog — three castings</span>
+        <h2>Current specimens</h2>
+      </div>
+      <p class="section-note">Each switch is sampled from its own run and bench-tested for 40,000 cycles before listing.</p>
+    </div>
+
+    <div class="specimens reveal">
+      <div class="specimen">
+        <div class="specimen-top">
+          <div>
+            <div class="specimen-name">Ondine No.2</div>
+            <div class="specimen-type">Tactile · linear bump</div>
+          </div>
+        </div>
+        <svg class="mini-curve" viewBox="0 0 200 64" preserveAspectRatio="none"><path d="M4,58 C40,58 48,14 70,16 C92,18 96,44 130,44 C160,44 170,30 196,30" stroke="#C9A227"/></svg>
+        <div class="specimen-spec-row"><span class="k">Actuation</span><span class="v">38g</span></div>
+        <div class="specimen-spec-row"><span class="k">Bottom-out</span><span class="v">58g</span></div>
+        <div class="specimen-spec-row"><span class="k">Pre-travel</span><span class="v">1.9mm</span></div>
+        <div class="specimen-spec-row"><span class="k">Housing</span><span class="v">POM / brass weight</span></div>
+      </div>
+
+      <div class="specimen">
+        <div class="specimen-top">
+          <div>
+            <div class="specimen-name">Marrow Linear</div>
+            <div class="specimen-type">Linear · long spring</div>
+          </div>
+        </div>
+        <svg class="mini-curve" viewBox="0 0 200 64" preserveAspectRatio="none"><path d="M4,58 C50,58 90,30 130,28 C160,27 176,22 196,18" stroke="#6B5B95"/></svg>
+        <div class="specimen-spec-row"><span class="k">Actuation</span><span class="v">52g</span></div>
+        <div class="specimen-spec-row"><span class="k">Bottom-out</span><span class="v">68g</span></div>
+        <div class="specimen-spec-row"><span class="k">Pre-travel</span><span class="v">2.1mm</span></div>
+        <div class="specimen-spec-row"><span class="k">Housing</span><span class="v">Nylon, long-pole stem</span></div>
+      </div>
+
+      <div class="specimen">
+        <div class="specimen-top">
+          <div>
+            <div class="specimen-name">Quarry Click</div>
+            <div class="specimen-type">Clicky · jacket leaf</div>
+          </div>
+        </div>
+        <svg class="mini-curve" viewBox="0 0 200 64" preserveAspectRatio="none"><path d="M4,56 C30,56 34,10 50,10 C66,10 60,46 84,46 C110,46 120,32 196,26" stroke="#C9A227"/></svg>
+        <div class="specimen-spec-row"><span class="k">Actuation</span><span class="v">44g</span></div>
+        <div class="specimen-spec-row"><span class="k">Bottom-out</span><span class="v">64g</span></div>
+        <div class="specimen-spec-row"><span class="k">Pre-travel</span><span class="v">1.7mm</span></div>
+        <div class="specimen-spec-row"><span class="k">Housing</span><span class="v">Polycarbonate, leaf click</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="acoustics">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <span class="section-num">Listening room</span>
+        <h2>Sound profile by housing</h2>
+      </div>
+      <p class="section-note">Recorded 30cm from a stock-tuned board, no foam dampening, in a quiet room.</p>
+    </div>
+
+    <div class="acoustics reveal">
+      <div class="acoustic-cell">
+        <svg class="waveform" viewBox="0 0 140 36" preserveAspectRatio="none">
+          <rect x="0" y="14" width="3" height="8"/><rect x="6" y="10" width="3" height="16"/><rect x="12" y="4" width="3" height="28"/><rect x="18" y="8" width="3" height="20"/><rect x="24" y="13" width="3" height="10"/><rect x="30" y="15" width="3" height="6"/><rect x="36" y="16" width="3" height="4"/><rect x="42" y="16" width="3" height="4"/><rect x="48" y="15" width="3" height="6"/><rect x="54" y="16" width="3" height="4"/><rect x="60" y="16" width="3" height="4"/><rect x="66" y="16" width="3" height="4"/><rect x="72" y="16" width="3" height="4"/><rect x="78" y="16" width="3" height="4"/><rect x="84" y="16" width="3" height="4"/><rect x="90" y="16" width="3" height="4"/><rect x="96" y="16" width="3" height="4"/><rect x="102" y="16" width="3" height="4"/><rect x="108" y="16" width="3" height="4"/><rect x="114" y="16" width="3" height="4"/><rect x="120" y="16" width="3" height="4"/><rect x="126" y="16" width="3" height="4"/><rect x="132" y="16" width="3" height="4"/>
+        </svg>
+        <h3>POM housing</h3>
+        <p>A rounded, low thock with almost no high-frequency ring. Reads as soft even at full force.</p>
+        <span class="db-tag">peak ≈ 52dB</span>
+      </div>
+      <div class="acoustic-cell">
+        <svg class="waveform" viewBox="0 0 140 36" preserveAspectRatio="none">
+          <rect x="0" y="15" width="3" height="6"/><rect x="6" y="8" width="3" height="20"/><rect x="12" y="2" width="3" height="32"/><rect x="18" y="6" width="3" height="24"/><rect x="24" y="11" width="3" height="14"/><rect x="30" y="13" width="3" height="10"/><rect x="36" y="14" width="3" height="8"/><rect x="42" y="15" width="3" height="6"/><rect x="48" y="15" width="3" height="6"/><rect x="54" y="16" width="3" height="4"/><rect x="60" y="16" width="3" height="4"/><rect x="66" y="16" width="3" height="4"/><rect x="72" y="16" width="3" height="4"/><rect x="78" y="16" width="3" height="4"/><rect x="84" y="16" width="3" height="4"/><rect x="90" y="16" width="3" height="4"/><rect x="96" y="16" width="3" height="4"/><rect x="102" y="16" width="3" height="4"/><rect x="108" y="16" width="3" height="4"/><rect x="114" y="16" width="3" height="4"/><rect x="120" y="16" width="3" height="4"/><rect x="126" y="16" width="3" height="4"/><rect x="132" y="16" width="3" height="4"/>
+        </svg>
+        <h3>Nylon housing</h3>
+        <p>Sharper attack, brighter top end. The bottom-out reads with more clack than the POM blend.</p>
+        <span class="db-tag">peak ≈ 58dB</span>
+      </div>
+      <div class="acoustic-cell">
+        <svg class="waveform" viewBox="0 0 140 36" preserveAspectRatio="none">
+          <rect x="0" y="16" width="3" height="4"/><rect x="6" y="15" width="3" height="6"/><rect x="12" y="6" width="3" height="24"/><rect x="18" y="3" width="3" height="30"/><rect x="24" y="9" width="3" height="18"/><rect x="30" y="13" width="3" height="10"/><rect x="36" y="11" width="3" height="14"/><rect x="42" y="4" width="3" height="28"/><rect x="48" y="9" width="3" height="18"/><rect x="54" y="14" width="3" height="8"/><rect x="60" y="15" width="3" height="6"/><rect x="66" y="16" width="3" height="4"/><rect x="72" y="16" width="3" height="4"/><rect x="78" y="16" width="3" height="4"/><rect x="84" y="16" width="3" height="4"/><rect x="90" y="16" width="3" height="4"/><rect x="96" y="16" width="3" height="4"/><rect x="102" y="16" width="3" height="4"/><rect x="108" y="16" width="3" height="4"/><rect x="114" y="16" width="3" height="4"/><rect x="120" y="16" width="3" height="4"/><rect x="126" y="16" width="3" height="4"/><rect x="132" y="16" width="3" height="4"/>
+        </svg>
+        <h3>Polycarbonate</h3>
+        <p>The double-peak of a click leaf — one report on actuation, a second softer one at the floor.</p>
+        <span class="db-tag">peak ≈ 61dB</span>
+      </div>
+      <div class="acoustic-cell">
+        <svg class="waveform" viewBox="0 0 140 36" preserveAspectRatio="none">
+          <rect x="0" y="14" width="3" height="8"/><rect x="6" y="9" width="3" height="18"/><rect x="12" y="5" width="3" height="26"/><rect x="18" y="9" width="3" height="18"/><rect x="24" y="12" width="3" height="12"/><rect x="30" y="14" width="3" height="8"/><rect x="36" y="15" width="3" height="6"/><rect x="42" y="15" width="3" height="6"/><rect x="48" y="16" width="3" height="4"/><rect x="54" y="16" width="3" height="4"/><rect x="60" y="16" width="3" height="4"/><rect x="66" y="16" width="3" height="4"/><rect x="72" y="16" width="3" height="4"/><rect x="78" y="16" width="3" height="4"/><rect x="84" y="16" width="3" height="4"/><rect x="90" y="16" width="3" height="4"/><rect x="96" y="16" width="3" height="4"/><rect x="102" y="16" width="3" height="4"/><rect x="108" y="16" width="3" height="4"/><rect x="114" y="16" width="3" height="4"/><rect x="120" y="16" width="3" height="4"/><rect x="126" y="16" width="3" height="4"/><rect x="132" y="16" width="3" height="4"/>
+        </svg>
+        <h3>Brass-weighted</h3>
+        <p>Adding mass to the housing floor deepens the bottom-out without changing the attack.</p>
+        <span class="db-tag">peak ≈ 50dB</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="process">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <span class="section-num">From spring steel to shipped box</span>
+        <h2>How a run gets made</h2>
+      </div>
+      <p class="section-note">Four hundred units, six weeks, one bench.</p>
+    </div>
+
+    <div class="process reveal">
+      <div class="process-step">
+        <span class="pnum">01 — wk 1</span>
+        <h3>Spring draw</h3>
+        <p>Stainless wire is drawn to a target rate and cut to length, then load-tested in batches of fifty.</p>
+      </div>
+      <div class="process-step">
+        <span class="pnum">02 — wk 2–3</span>
+        <h3>Housing run</h3>
+        <p>Top and bottom housings are injection-moulded from a chosen resin blend, then deburred by hand.</p>
+      </div>
+      <div class="process-step">
+        <span class="pnum">03 — wk 4</span>
+        <h3>Stem fit</h3>
+        <p>Stems are paired to housings for tolerance, lubed at the rails, and seated for travel consistency.</p>
+      </div>
+      <div class="process-step">
+        <span class="pnum">04 — wk 5–6</span>
+        <h3>Bench test</h3>
+        <p>Every switch is cycled, force-curve sampled, and the run's outliers are pulled before boxing.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer id="order">
+  <div class="wrap">
+    <div class="footer-cta reveal">
+      <h2>Run five opens for reservation in nine days.</h2>
+      <button class="btn" type="button">Join the notify list</button>
+    </div>
+    <div class="footer-bottom">
+      <span class="mono">FOUNDRY NO.4 — demo site, built to show off interactive web design</span>
+      <span class="mono">est. as a demo — not a real switch maker</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  // ---- force curve data: tactile bump (Ondine No.2) ----
+  // travel 0-100 (maps to 0-4mm), force in grams
+  function forceAt(t){
+    // t in 0..1
+    var preTravel = 0.475; // bump position fraction
+    if(t < preTravel){
+      var local = t / preTravel;
+      return 8 + local * local * 30; // ramps 8 -> 38g
+    } else if(t < preTravel + 0.12){
+      var local2 = (t - preTravel) / 0.12;
+      return 38 - Math.sin(local2*Math.PI) * 18; // dip on release of tactile bump
+    } else {
+      var local3 = (t - preTravel - 0.12) / (1 - preTravel - 0.12);
+      return 26 + local3 * 32; // climbs to bottom out ~58g
+    }
+  }
+
+  var W = 520, H = 280, padL = 60, padR = 20, padT = 20, padB = 50;
+  var plotW = W - padL - padR, plotH = padB ? (H - padT - padB) : H;
+
+  function toXY(tFrac, force){
+    var x = padL + tFrac * plotW;
+    var maxForce = 80;
+    var y = (H - padB) - (force / maxForce) * (H - padT - padB);
+    return [x, y];
+  }
+
+  var pathPts = [];
+  for(var i=0;i<=100;i++){
+    var tf = i/100;
+    var f = forceAt(tf);
+    pathPts.push(toXY(tf, f));
+  }
+  var d = "M " + pathPts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1);}).join(" L ");
+  document.getElementById('curvePath').setAttribute('d', d);
+
+  var areaD = d + " L " + (padL+plotW) + "," + (H-padB) + " L " + padL + "," + (H-padB) + " Z";
+  document.getElementById('curveAreaPath').setAttribute('d', areaD);
+
+  var slider = document.getElementById('travelSlider');
+  var dot = document.getElementById('curveDot');
+  var forceVal = document.getElementById('forceVal');
+  var travelVal = document.getElementById('travelVal');
+  var phaseTag = document.getElementById('phaseTag');
+
+  function update(v){
+    var tf = v/100;
+    var f = forceAt(tf);
+    var xy = toXY(tf, f);
+    dot.setAttribute('cx', xy[0]);
+    dot.setAttribute('cy', xy[1]);
+    forceVal.textContent = Math.round(f);
+    travelVal.textContent = (tf*4).toFixed(1);
+
+    var phase;
+    if(tf < 0.05) phase = "Resting";
+    else if(tf < 0.46) phase = "Pre-travel";
+    else if(tf < 0.59) phase = "Tactile break";
+    else if(tf < 0.97) phase = "Post-travel";
+    else phase = "Bottom-out";
+    phaseTag.textContent = phase;
+  }
+
+  slider.addEventListener('input', function(){ update(this.value); });
+  update(0);
+
+  // ---- reveal on scroll ----
+  var reveals = document.querySelectorAll('.reveal');
+  if('IntersectionObserver' in window){
+    var obs = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){ e.target.classList.add('in'); obs.unobserve(e.target); }
+      });
+    }, {threshold: 0.15});
+    reveals.forEach(function(r){ obs.observe(r); });
+  } else {
+    reveals.forEach(function(r){ r.classList.add('in'); });
+  }
+})();
+</script>
+
+</body>
+</html>
